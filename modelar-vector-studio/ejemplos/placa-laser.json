@@ -1,0 +1,13 @@
+{"version":1,"nombre":"Placa laser","operaciones":[
+ {"op":"capa","nombre":"Corte","color":"#ff0000"},
+ {"op":"rectangulo","id":"placa","x":0,"y":0,"ancho":80,"fondo":40,"radio":5,"laser":"cortar"},
+ {"op":"circulo","id":"tal","x":6,"y":6,"radio":2,"laser":"cortar"},
+ {"op":"matriz","ids":["tal"],"columnas":2,"filas":2,"pasoX":68,"pasoY":28},
+ {"op":"estrella","id":"est","x":15,"y":20,"radio":7,"lados":5,"laser":"cortar"},
+ {"op":"restar","base":"placa","quitar":["est"]},
+ {"op":"capa","nombre":"Grabado","color":"#0000ff"},
+ {"op":"texto2d","id":"rotulo","texto":"VECTOR STUDIO","x":50,"y":20,"alto":5,"centrar":true,"fuente":"Go Bold","laser":"rellenar"},
+ {"op":"contorno","id":"marco","ids":["rotulo"],"distancia":1.5,"conservar":true,"laser":"marcar"},
+ {"op":"elipse","id":"el","x":50,"y":33,"radio":20,"radio2":3,"laser":"marcar"},
+ {"op":"linea","id":"raya","puntos":[[30,8],[70,8]],"laser":"marcar","trazo":0.3}
+]}

@@ -1,0 +1,14 @@
+{
+  "version": 1, "nombre": "Caja Arduino",
+  "operaciones": [
+    {"op": "caja", "id": "cuerpo", "x": 0, "y": 0, "z": 0, "ancho": 80, "fondo": 60, "alto": 30, "pared": 2, "suelo": 2, "color": "#3a7bd5"},
+    {"op": "cilindro", "id": "usb", "x": 0, "y": 20, "z": 8, "radio": 5, "alto": 6},
+    {"op": "rotar", "ids": ["usb"], "ry": 90},
+    {"op": "cilindro", "id": "poste", "x": 10, "y": 10, "z": 2, "radio": 3, "alto": 6, "color": "#3a7bd5"},
+    {"op": "matriz", "ids": ["poste"], "columnas": 2, "filas": 2, "pasoX": 60, "pasoY": 40},
+    {"op": "restar", "base": "cuerpo", "quitar": ["usb"]},
+    {"op": "caja", "id": "tapa", "x": 0, "y": 0, "z": 40, "ancho": 80, "fondo": 60, "alto": 2, "color": "#e0a030"},
+    {"op": "texto", "id": "rotulo", "texto": "ARDUINO", "x": 40, "y": 30, "z": 42, "alto": 8, "fondo": 1, "centrar": true, "color": "#ffffff"},
+    {"op": "revolucion", "id": "pomo", "puntos": [[0,0],[6,0],[6,2],[3,6],[0,6]], "x": 120, "y": 30, "z": 0, "color": "#c04040"}
+  ]
+}

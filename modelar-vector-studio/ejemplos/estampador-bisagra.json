@@ -1,0 +1,234 @@
+{
+ "version": 1,
+ "nombre": "Estampador bisagra tu manitas IA",
+ "descripcion": "Dos placas unidas por una bisagra impresa en una pieza. Al cerrar, el relieve de la placa azul encaja en el bajorrelieve de la naranja.",
+ "operaciones": [
+  {
+   "op": "caja",
+   "id": "placaA",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "ancho": 90,
+   "fondo": 34,
+   "alto": 5,
+   "color": "#3a7bd5"
+  },
+  {
+   "op": "caja",
+   "id": "placaB",
+   "x": 101.4,
+   "y": 0,
+   "z": 0,
+   "ancho": 90,
+   "fondo": 34,
+   "alto": 5,
+   "color": "#e0a030"
+  },
+  {
+   "op": "cilindro",
+   "id": "nudoA0",
+   "x": 95.7,
+   "y": 3.2,
+   "z": 2.0,
+   "radio": 5.2,
+   "alto": 6.4
+  },
+  {
+   "op": "rotar",
+   "ids": [
+    "nudoA0"
+   ],
+   "rx": 90
+  },
+  {
+   "op": "copiar",
+   "id": "nudoA2",
+   "ids": [
+    "nudoA0"
+   ],
+   "dy": 13.8
+  },
+  {
+   "op": "copiar",
+   "id": "nudoA4",
+   "ids": [
+    "nudoA0"
+   ],
+   "dy": 27.6
+  },
+  {
+   "op": "caja",
+   "id": "puenteA0",
+   "x": 88,
+   "y": 0,
+   "z": 0,
+   "ancho": 7.7,
+   "fondo": 6.4,
+   "alto": 5
+  },
+  {
+   "op": "copiar",
+   "id": "puenteA2",
+   "ids": [
+    "puenteA0"
+   ],
+   "dy": 13.8
+  },
+  {
+   "op": "copiar",
+   "id": "puenteA4",
+   "ids": [
+    "puenteA0"
+   ],
+   "dy": 27.6
+  },
+  {
+   "op": "cilindro",
+   "id": "eje",
+   "x": 95.7,
+   "y": 17,
+   "z": -11.8,
+   "radio": 2.0,
+   "alto": 34
+  },
+  {
+   "op": "rotar",
+   "ids": [
+    "eje"
+   ],
+   "rx": 90
+  },
+  {
+   "op": "cilindro",
+   "id": "nudoB1",
+   "x": 95.7,
+   "y": 10.1,
+   "z": 2.0,
+   "radio": 5.2,
+   "alto": 6.4
+  },
+  {
+   "op": "rotar",
+   "ids": [
+    "nudoB1"
+   ],
+   "rx": 90
+  },
+  {
+   "op": "copiar",
+   "id": "nudoB3",
+   "ids": [
+    "nudoB1"
+   ],
+   "dy": 13.8
+  },
+  {
+   "op": "caja",
+   "id": "puenteB1",
+   "x": 95.7,
+   "y": 6.9,
+   "z": 0,
+   "ancho": 7.7,
+   "fondo": 6.4,
+   "alto": 5
+  },
+  {
+   "op": "copiar",
+   "id": "puenteB3",
+   "ids": [
+    "puenteB1"
+   ],
+   "dy": 13.8
+  },
+  {
+   "op": "texto",
+   "id": "relieve",
+   "texto": "tú manitas IA",
+   "x": 45,
+   "y": 17,
+   "z": 4.8,
+   "alto": 7,
+   "fondo": 1.4,
+   "centrar": true,
+   "fuente": "Go Bold"
+  },
+  {
+   "op": "texto",
+   "id": "molde",
+   "texto": "tú manitas IA",
+   "x": 45,
+   "y": 17,
+   "z": 3.4,
+   "alto": 7,
+   "fondo": 2.0,
+   "centrar": true,
+   "fuente": "Go Bold",
+   "holgura": 0.2
+  },
+  {
+   "op": "espejo",
+   "ids": [
+    "molde"
+   ],
+   "eje": "x",
+   "x": 95.7
+  },
+  {
+   "op": "restar",
+   "base": "placaB",
+   "quitar": [
+    "molde"
+   ]
+  },
+  {
+   "op": "union",
+   "id": "macho",
+   "ids": [
+    "placaA",
+    "puenteA0",
+    "puenteA2",
+    "puenteA4",
+    "nudoA0",
+    "nudoA2",
+    "nudoA4",
+    "eje",
+    "relieve"
+   ]
+  },
+  {
+   "op": "union",
+   "id": "hembra",
+   "ids": [
+    "placaB",
+    "puenteB1",
+    "puenteB3",
+    "nudoB1",
+    "nudoB3"
+   ]
+  },
+  {
+   "op": "cilindro",
+   "id": "holgura",
+   "x": 95.7,
+   "y": 17,
+   "z": -12.8,
+   "radio": 2.5,
+   "alto": 36
+  },
+  {
+   "op": "rotar",
+   "ids": [
+    "holgura"
+   ],
+   "rx": 90
+  },
+  {
+   "op": "restar",
+   "base": "hembra",
+   "quitar": [
+    "holgura"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1, "nombre": "Soporte",
+  "operaciones": [
+    {"op": "caja", "id": "base", "ancho": 60, "fondo": 40, "alto": 5, "color": "#4f9dff"},
+    {"op": "caja", "id": "pared", "ancho": 60, "fondo": 5, "alto": 35},
+    {"op": "union", "ids": ["base", "pared"]},
+    {"op": "cilindro", "id": "taladro", "x": 15, "y": 25, "z": -1, "radio": 2.5, "alto": 7},
+    {"op": "copiar", "id": "taladro2", "ids": ["taladro"], "dx": 30},
+    {"op": "restar", "base": "base", "quitar": ["taladro", "taladro2"]},
+    {"op": "redondear", "ids": ["base"], "radio": 1}
+  ]
+}
