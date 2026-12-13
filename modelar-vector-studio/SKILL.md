@@ -11,7 +11,7 @@ Necesita **Vector Studio 1.57 o posterior** (1.55 para lo básico) instalado en 
 
 ## Cómo se ejecuta
 
-1. **Servidor MCP (recomendado).** Si en la conversación hay herramientas `vector-studio` (ayuda, nueva_escena, aplicar, ver, informe, caras, referencia, deshacer, rehacer, ejecutar_guion, abrir, guardar, exportar, abrir_en_ventana), trabaja con ellas:
+1. **Servidor MCP (recomendado).** Si en la conversación hay herramientas `vector-studio` (ayuda, nueva_escena, aplicar, ver, informe, caras, referencia, arbol, editar_paso, fresado, deshacer, rehacer, ejecutar_guion, abrir, guardar, exportar, abrir_en_ventana), trabaja con ellas:
    - llama a `ayuda` una vez al empezar: da la lista completa de operaciones de la versión instalada;
    - `aplicar` recibe una lista de operaciones y es atómica: si una falla, no se aplica ninguna y se explica cuál y por qué;
    - `aplicar` con `"ver": true`, o `ver`, devuelve la hoja de vistas (iso, alzado, perfil, planta) y el informe; `ver` con `["2d"]` enseña la mesa vectorial;
@@ -133,6 +133,14 @@ Reglas de la mesa:
 - Los taladros y ventanas de una placa: `restar` de la placa (queda una sola región con agujeros) o, para el láser, simplemente en la capa de corte.
 - El texto para grabar va en `rellenar`; para cortar letras sueltas conviene `contorno` +0,5–1 mm y unirlas, o usar una fuente gruesa.
 - Las piezas que encajan (lengüetas, ranuras): ajusta con `contorno` la holgura o el kerf (0,1–0,2 mm típicos en láser de CO2).
+
+## Fresadora CNC (Vector Studio 1.62 o posterior)
+
+Para preparar el fresado de lo modelado en una router GRBL (o Mach3, LinuxCNC…):
+- `{"op":"fresadora","fresadora":{"grosor":18,"origen":"esquina","zCero":"superficie","cambiar":[{"fresa":5,"paso":8}]}}`: material (`grosor`, `margen`, o `material` [x,y,ancho,fondo]), `zSeguridad`, origen (esquina|centro|dibujo), Z = 0 (superficie|mesa) y tabla de fresas (`fresas` la sustituye: nombre, tipo plana|bola|v, diametro, anguloV, avance, avanceZ, rpm, pasadaZ, paso; `cambiar` toca valores por número). Tabla por omisión: 1 Plana 6 · 2 Plana 3 · 3 V 90° 12 · 4 V 60° 6 · 5 Bola 3 · 6 Bola 1 mm.
+- `{"op":"fresar","ids":[…],"cnc":{"operacion":"perfil_fuera|perfil_dentro|linea|cajera|taladro|v|relieve|ninguna","fresa":1,"profundidad":6,"pestanas":3}}`. Un sólido sólo se fresa como `relieve`: ahí `fresa` es la del acabado (una bola), `desbaste` la del desbaste (sin él, la plana más gruesa; −1 = sin desbaste), `repaso` una fresa más fina que sólo pasa donde la del acabado no cabe, `direccion` x|y|xy (xy = pasada cruzada, el mejor acabado) y `sobrematerial` (mm, 0,5 por omisión). Más exactitud: paso lateral más corto en la fresa del acabado (`cambiar` con `paso` 8–10).
+- Revisa con la herramienta `fresado` (programas en el orden en que se lanzan, con su fresa, fases y tiempo, avisos y la simulación) y exporta con `exportar` formato `gcode`: un `.nc` por cada cambio de fresa. En guion, `"exportar":["gcode"]`.
+- No manejas la máquina: la persona envía los programas desde el compositor CNC de Vector Studio («Enviar a la máquina (GRBL)…»), cambiando la fresa y el cero Z entre uno y otro.
 
 ## Reglas que evitan fallos
 

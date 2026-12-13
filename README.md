@@ -1,11 +1,11 @@
 # Vector Studio · skill para Claude
 
-Skill para que **Claude** diseñe con **Vector Studio**: piezas 3D para imprimir (3MF, STL) y diseños de la mesa vectorial para láser y CNC (SVG, DXF), a partir de una descripción o de imágenes de referencia.
+Skill para que **Claude** diseñe con **Vector Studio**: piezas 3D para imprimir (3MF, STL) y diseños de la mesa vectorial para láser y CNC (SVG, DXF) y el fresado CNC con su G-code, a partir de una descripción o de imágenes de referencia.
 
 Claude escribe las operaciones (cajas, perfiles, revoluciones, booleanas, redondeos, capas de corte y grabado…), las ejecuta en Vector Studio, mira las vistas y el informe de medidas, corrige y exporta.
 
 - Web, descarga y manual: https://ia.tumanitasia.es/
-- Necesita **Vector Studio 1.57 o posterior** instalado (Windows) para todas las operaciones (barrido, solevado, vaciado, caras y aristas elegidas, esqueleto, imágenes); con la 1.55 funciona lo básico. Las exportaciones respetan la licencia del programa.
+- Necesita **Vector Studio 1.57 o posterior** instalado (Windows) para todas las operaciones (barrido, solevado, vaciado, caras y aristas elegidas, esqueleto, imágenes); con la 1.55 funciona lo básico. El fresado CNC (operaciones `fresadora` y `fresar`, herramienta `fresado`, exportación `gcode`) necesita la 1.62. Las exportaciones respetan la licencia del programa.
 
 ## Instalación
 
@@ -49,9 +49,9 @@ Si el archivo ya tiene otros servidores, añade sólo la entrada `"vector-studio
 
 # Vector Studio · skill for Claude
 
-A skill so that **Claude** designs with **Vector Studio**: 3D parts to print (3MF, STL) and vector table designs for laser and CNC (SVG, DXF), from a description or reference images. Claude writes the operations, runs them in Vector Studio, checks the views and the size report, corrects and exports.
+A skill so that **Claude** designs with **Vector Studio**: 3D parts to print (3MF, STL) and vector table designs for laser and CNC (SVG, DXF) and CNC milling with its G-code, from a description or reference images. Claude writes the operations, runs them in Vector Studio, checks the views and the size report, corrects and exports.
 
 - Website, download and manual: https://ia.tumanitasia.es/en/
-- Requires **Vector Studio 1.57 or later** (Windows) for every operation (sweep, loft, shell, picked faces and edges, skeleton, images); 1.55 covers the basics. Exports respect the program licence.
+- Requires **Vector Studio 1.57 or later** (Windows) for every operation (sweep, loft, shell, picked faces and edges, skeleton, images); 1.55 covers the basics; CNC milling needs 1.62. Exports respect the program licence.
 
 **Install:** add the `vector-studio` MCP server in Claude Desktop (**Settings › Developer › Edit Config**, the JSON above with the real path of `VectorStudio-MCP.exe`, next to `VectorStudio.exe`, then restart Claude Desktop) and upload `modelar-vector-studio.zip` in Claude (**Customize › Skills › + › Create skill › Upload a skill**; code execution and file creation must be on in **Settings › Capabilities**). The skill instructions are in Spanish, and Claude follows them in any language.
