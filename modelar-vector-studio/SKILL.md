@@ -7,18 +7,20 @@ description: Crear modelos 3D y diseños de la mesa vectorial (láser, CNC, rót
 
 Vector Studio es un CAD de escritorio (dibujo vectorial 2D, modelado 3D por extrusión, láser y CNC) que puede construir modelos sin abrir la ventana a partir de una lista de operaciones en JSON. Esta skill explica cómo usarlo desde Claude: con su **servidor MCP** (lo más cómodo) o con su **modo guion**.
 
-Necesita **Vector Studio 1.55 o posterior** instalado en el equipo de la persona. Descarga y manual: https://ia.tumanitasia.es/ Las exportaciones (3MF, STL, SVG, DXF…) respetan la licencia del programa: en la versión de prueba cuentan como exportaciones de prueba; el proyecto `.vstudio` y las capturas no.
+Necesita **Vector Studio 1.57 o posterior** (1.55 para lo básico) instalado en el equipo de la persona. Descarga y manual: https://ia.tumanitasia.es/ Las exportaciones (3MF, STL, SVG, DXF…) respetan la licencia del programa: en la versión de prueba cuentan como exportaciones de prueba; el proyecto `.vstudio` y las capturas no.
 
 ## Cómo se ejecuta
 
-1. **Servidor MCP (recomendado).** Si en la conversación hay herramientas `vector-studio` (ayuda, nueva_escena, aplicar, ver, informe, deshacer, rehacer, ejecutar_guion, abrir, guardar, exportar, abrir_en_ventana), trabaja con ellas:
+1. **Servidor MCP (recomendado).** Si en la conversación hay herramientas `vector-studio` (ayuda, nueva_escena, aplicar, ver, informe, caras, referencia, deshacer, rehacer, ejecutar_guion, abrir, guardar, exportar, abrir_en_ventana), trabaja con ellas:
    - llama a `ayuda` una vez al empezar: da la lista completa de operaciones de la versión instalada;
    - `aplicar` recibe una lista de operaciones y es atómica: si una falla, no se aplica ninguna y se explica cuál y por qué;
    - `aplicar` con `"ver": true`, o `ver`, devuelve la hoja de vistas (iso, alzado, perfil, planta) y el informe; `ver` con `["2d"]` enseña la mesa vectorial;
    - `guardar` deja un `.vstudio`, `exportar` escribe 3MF/STL/OBJ/SVG/DXF/EPS y `abrir_en_ventana` abre el modelo en Vector Studio para que la persona siga a mano;
+   - `referencia` fija una imagen (foto, boceto, plano) que sale como primera casilla de cada hoja de vistas, para comparar el modelo con ella;
+   - `caras` lista las caras planas de una pieza (normal, centro, área) para apuntar con `en`;
    - los archivos con ruta relativa van a `Documentos\Vector Studio\MCP`.
    Si las herramientas no están, la persona puede conectar el servidor: en Claude Desktop, Ajustes › Desarrollador › Editar configuración, y añadir
-   `"mcpServers": {"vector-studio": {"command": "C:\\ruta\\a\\VectorStudio.exe", "args": ["--mcp"]}}` con la ruta real de su `VectorStudio.exe`; después, reiniciar Claude Desktop.
+   `"mcpServers": {"vector-studio": {"command": "C:\\ruta\\a\\VectorStudio-MCP.exe"}}` con la ruta real de `VectorStudio-MCP.exe` (va junto a `VectorStudio.exe` desde la 1.57; en versiones anteriores, `VectorStudio.exe` con `"args": ["--mcp"]`); después, reiniciar Claude Desktop.
 2. **Modo guion**, si puedes ejecutar órdenes en el equipo de la persona (por ejemplo, desde Claude Code):
    `"C:\ruta\a\VectorStudio.exe" --guion modelo.json --salida carpeta [--exportar 3mf,stl,svg,dxf] [--tam 640]`
    En PowerShell, pasa la salida por una tubería para que espere al programa: `& $exe --guion modelo.json --salida salida | Out-String`. En la carpeta de salida quedan el `.vstudio`, `<nombre>-vistas.png` (o `<nombre>-2d.png`), una imagen por vista, `informe.txt` / `informe.json` y lo exportado. `VectorStudio.exe --guion --ayuda` lista las operaciones.
@@ -27,8 +29,8 @@ Necesita **Vector Studio 1.55 o posterior** instalado en el equipo de la persona
 ## Método
 
 1. **Entender la pieza.** Uso (imprimir, CNC, maqueta), una medida real de referencia y los requisitos (taladros, tornillería, holguras). Si falta la medida clave, pregunta una sola cosa o asume una razonable y dilo.
-2. **Con imágenes de referencia:** saca las proporciones respecto a la medida conocida y apunta los supuestos (grosores, radios, lo que no se ve). Dibuja mentalmente la planta y el alzado antes de escribir.
-3. **Descomponer** en cuerpos simples: perfiles extruidos, revoluciones, cajas y cilindros, y luego booleanas. Un id claro por pieza (`base`, `pared`, `taladro1`).
+2. **Con imágenes de referencia:** saca las proporciones respecto a la medida conocida y apunta los supuestos (grosores, radios, lo que no se ve). Dibuja mentalmente la planta y el alzado antes de escribir. Con el MCP, fija la imagen con `referencia` y compárala con cada hoja de vistas. Si la imagen es una silueta nítida (logotipo, perfil, pieza plana sobre fondo liso), `vectorizar` la traza y con `alto` la extruye; una foto en escala de grises se convierte en relieve con `relieve_imagen`.
+3. **Descomponer** en cuerpos simples: perfiles extruidos, revoluciones, barridos, solevados, cajas y cilindros, luego booleanas, y al final el trabajo sobre caras y aristas concretas (extruir, insetar, redondear, vaciar). Un id claro por pieza (`base`, `pared`, `taladro1`). Formas orgánicas: `esqueleto` (huesos con su grosor) y después `suavizar`.
 4. **Escribir el guion**, ejecutarlo y **revisar**:
    - `informe.txt`: medidas del conjunto y de cada pieza contra lo que querías, «sólido cerrado» en todo lo que se imprime, avisos;
    - la hoja de vistas: proporciones, taladros donde tocan, nada flotando ni atravesado.
@@ -62,6 +64,28 @@ Campos comunes al crear: `id`, `nombre`, `color` "#rrggbb", `hueco` (resta a lo 
 - `forma` clave valores x y z, con clave: esfera, elipsoide, cono (rbx rby rtx rty alto lados), toro, helice, espiral, rosca, tornillo, tuerca. Los valores que falten toman los del diálogo.
 - `texto` texto x y z alto (de las letras) [fondo = grosor] [centrar] [fuente] [holgura: contorno desplazado en mm, + engorda para moldes, − adelgaza]. Usa `"fuente": "Go Bold"` (va dentro del programa: el mismo resultado en cualquier equipo; además las letras gruesas estampan mejor).
 - `copiar` ids [dx dy dz] [id].
+
+**Sólidos avanzados**
+- `barrido`: una sección recorre un camino en el espacio. Sección: `puntos` [[x,y]…] (x a lo ancho, y hacia arriba), `radio` [lados] o `ancho` y `alto`. `camino` [[x,y,z]…] (sin z, la de `z`), [cerrado: aro] [suave: curva por los puntos] [escala: % de la sección al final] [giro: grados de torsión]. Tubos, asas, cables, molduras, raíles, aros.
+- `solevado` perfiles [{z, radio [lados] | ancho fondo | puntos, x, y, rz}…] (2 o más, z subiendo) [segmentos 64]: jarrones, botellas, transiciones de redondo a cuadrado, cascos de barco por cuadernas.
+- `vaciar` ids pared [suelo] [abierto: arriba|abajo|cerrado|cara + `en`]: cáscara de cualquier sólido (también mallas unidas y solevados).
+- `cortar` ids eje valor [quedar: menos|mas|ambas (la otra mitad toma `id`)]: partir por un plano (dos mitades para imprimir, quitar lo que sobra).
+- `esqueleto` huesos [{de:[x,y,z], a:[x,y,z], r1, r2}…] [celda] [suavidad] [pasadas]: una piel lisa envuelve los huesos y funde las uniones. Figuras, animales, mangos ergonómicos, ramas. Varios huesos pueden salir del mismo punto.
+- Muelles, espirales, roscas, tornillos y tuercas: `forma` (helice, espiral, rosca, tornillo, tuerca).
+
+**Caras, aristas y vértices elegidos** (`en`, sobre una sola pieza en `ids`)
+- `en`: `{"cara": arriba|abajo|delante|detras|izquierda|derecha|mayor|todas}`, `{"normal": [x,y,z]}`, `{"aristas": un lado (el borde de esa cara)|x|y|z (paralelas a ese eje)|cantos|uniones|todas}`, `{"vertices": un lado|todos}`.
+- Se afina con `"zona": [[xmin,ymin,zmin],[xmax,ymax,zmax]]` (el centro del elemento dentro), `"cerca": [x,y,z]` (sólo el más cercano), `"todas": true` (con un lado, todas las que miran hacia allí y no sólo las más exteriores) y `"angulo"` (aristas vivas desde 30°).
+- `redondear` ids en radio [segmentos 6] [alcance: solo|tangente|unidas] [suave]: «tangente» sigue la curva (todo el borde de un cilindro con una sola arista); «unidas», todas las aristas vivas conectadas.
+- `chaflan` ids distancia [en] (sin `en`, todas las aristas vivas).
+- `extruir_cara` ids en distancia (− hunde) [escala: % de la tapa]: resaltes, rebajes, troncos de pirámide, desmoldeo.
+- `insetar` ids en distancia: deja elegida la cara interior; sigue `extruir_cara` con `"cara"` del mismo lado para un rebaje o un resalte con marco.
+- `mover_cara` ids en dx dy dz · `escalar_cara` ids en escala (%) · `girar_cara` ids en angulo · `subdividir` ids en columnas filas · `dividir_arista` ids en segmentos.
+- Si no sabes qué hay, la herramienta MCP `caras` lista las caras; si una consulta no encuentra nada, el error lo dice: relaja el filtro (`todas`, `tolerancia`) o usa `cerca`.
+
+**Desde una imagen** (ruta png/jpg del equipo donde corre Vector Studio)
+- `vectorizar` ruta ancho x y (centro) [alto: extruye y une] [umbral %] [invertir] [desenfoque] [motas mm²] [tolerancia mm] [colores]. Sin `alto` deja formas planas en la mesa vectorial; el `id` nombra a todas para `extruir`, `restar`, `mover`…
+- `relieve_imagen` ruta ancho alto (del relieve) x y z [grosor: base, 1] [invertir: lo oscuro alto, litofanías] [segmentos: resolución 300].
 
 **Colocar**
 - `mover` ids dx dy dz;
@@ -123,12 +147,21 @@ Reglas de la mesa:
 - Si una pieza sale «en N piezas sueltas» sin ser texto, algo no se toca: revisa posiciones.
 - Si una operación falla, el informe da su número, la causa y lo construido hasta ahí: corrige esa línea.
 
+## Piezas complejas: receta
+
+1. Cuerpo base con la operación que mejor describe su forma: `perfil` (prismático), `revolucion` (de torno), `barrido` (sigue un camino), `solevado` (cambia de sección), `esqueleto` (orgánico).
+2. Trabajo sobre caras: `insetar` + `extruir_cara` para resaltes y rebajes, `extruir_cara` con `escala` para desmoldeos.
+3. Booleanas: taladros, alojamientos, uniones con otras piezas.
+4. Acabado: `redondear` con `en` en las aristas que toca (con `alcance` tangente para bordes curvos), `chaflan` en los cantos de apoyo, y al final `vaciar` si es una carcasa.
+5. Revisa vistas e informe tras cada bloque, no sólo al final.
+
 ## Límites (dilo con franqueza)
 
-- **Bien:** piezas mecánicas y paramétricas (soportes, cajas, tapas, carcasas, bridas, engranajes por matriz circular, rótulos) y diseños de la mesa vectorial (placas, plantillas, piezas de corte láser y CNC, cajas de ensamblar).
-- **Fuera de alcance:** el modo Dibujo artístico (pintura a mano alzada) no tiene operaciones de guion.
-- **Mal:** formas orgánicas (personajes, caras, animales, esculturas): por operaciones no salen bien. Propón el relieve desde imagen del propio programa, o generar la malla con otra herramienta e importarla en Vector Studio para retocarla y exportarla.
+- **Bien:** piezas mecánicas y paramétricas (soportes, cajas, tapas, carcasas, bridas, engranajes, tubos y asas), formas de torno y de sección variable (jarrones, botellas), siluetas desde imagen y relieves, y diseños de la mesa vectorial (placas, plantillas, piezas de corte láser y CNC).
+- **Aceptable:** formas orgánicas sencillas con `esqueleto` (muñecos, animales estilizados, mangos): proporciones y volumen bien, sin detalle fino (caras, dedos, pelo).
+- **Fuera de alcance:** el modo Dibujo artístico (pintura a mano alzada) y la escultura a pincel no tienen operaciones de guion.
+- **Mal:** esculturas detalladas y personajes realistas. Propón una figura base con `esqueleto` para retocarla a pincel en el programa, el relieve desde imagen, o generar la malla con otra herramienta e importarla en Vector Studio para retocarla y exportarla.
 
 ## Ejemplos
 
-En la carpeta `ejemplos/` de esta skill hay guiones completos que funcionan: placa para láser (`placa-laser.json`), estampador con bisagra impresa en una pieza (`estampador-bisagra.json`), caja con tapa (`ejemplo-caja.json`) y soporte en L (`ejemplo-soporte.json`). Úsalos como punto de partida.
+En la carpeta `ejemplos/` de esta skill hay guiones completos que funcionan: placa para láser (`placa-laser.json`), estampador con bisagra impresa en una pieza (`estampador-bisagra.json`), caja con tapa (`ejemplo-caja.json`), soporte en L (`ejemplo-soporte.json`), botella con asa por solevado, vaciado y barrido (`botella-con-asa.json`) y muñeco con esqueleto (`muneco-esqueleto.json`). Úsalos como punto de partida.

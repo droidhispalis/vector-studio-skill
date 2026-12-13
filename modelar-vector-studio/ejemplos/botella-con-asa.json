@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "nombre": "Botella con asa",
+  "descripcion": "Solevado entre secciones, base redondeada, vaciado abierto por la boca, asa por barrido curvo y unión.",
+  "operaciones": [
+    {"op": "solevado", "id": "botella", "segmentos": 96, "perfiles": [
+      {"radio": 30, "z": 0}, {"radio": 32, "z": 70}, {"radio": 22, "z": 100}, {"radio": 12, "z": 120}, {"radio": 12, "z": 140}]},
+    {"op": "vaciar", "ids": ["botella"], "pared": 2, "abierto": "cara", "en": {"cara": "arriba"}},
+    {"op": "redondear", "ids": ["botella"], "en": {"aristas": "abajo"}, "radio": 3, "alcance": "tangente"},
+    {"op": "barrido", "id": "asa", "radio": 5, "suave": true, "camino": [[28, 0, 25], [50, 0, 40], [52, 0, 70], [40, 0, 95], [24, 0, 105]]},
+    {"op": "union", "ids": ["botella", "asa"]}
+  ]
+}

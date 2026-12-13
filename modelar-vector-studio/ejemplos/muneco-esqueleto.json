@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "nombre": "Muñeco",
+  "descripcion": "Figura orgánica con esqueleto: cada hueso con su grosor en los extremos; la piel funde las uniones; «suavizar» rehace la malla con triángulos regulares y un corte deja la base plana para imprimir.",
+  "operaciones": [
+    {"op": "esqueleto", "id": "muneco", "suavidad": 4, "huesos": [
+      {"de": [0, 0, 32], "a": [0, 0, 62], "r1": 11, "r2": 9},
+      {"de": [0, 0, 62], "a": [0, 0, 70], "r1": 5},
+      {"de": [0, 0, 78], "a": [0, 0, 80], "r1": 11},
+      {"de": [0, 0, 58], "a": [-20, 0, 42], "r1": 4.5, "r2": 3.5},
+      {"de": [0, 0, 58], "a": [20, 0, 42], "r1": 4.5, "r2": 3.5},
+      {"de": [-6, 0, 34], "a": [-8, 0, 2], "r1": 6, "r2": 4.5},
+      {"de": [6, 0, 34], "a": [8, 0, 2], "r1": 6, "r2": 4.5},
+      {"de": [-8, 0, 3], "a": [-8, -9, 2], "r1": 4.5, "r2": 4},
+      {"de": [8, 0, 3], "a": [8, -9, 2], "r1": 4.5, "r2": 4}]},
+    {"op": "suavizar", "ids": ["muneco"], "pasadas": 2},
+    {"op": "cortar", "ids": ["muneco"], "eje": "z", "valor": 0.5, "quedar": "mas"},
+    {"op": "apoyar", "ids": ["muneco"]}
+  ]
+}
