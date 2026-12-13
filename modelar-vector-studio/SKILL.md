@@ -79,7 +79,7 @@ Campos comunes al crear: `id`, `nombre`, `color` "#rrggbb", `hueco` (resta a lo 
 - `redondear` ids en radio [segmentos 6] [alcance: solo|tangente|unidas] [suave]: «tangente» sigue la curva (todo el borde de un cilindro con una sola arista); «unidas», todas las aristas vivas conectadas.
 - `chaflan` ids distancia [en] (sin `en`, todas las aristas vivas).
 - `extruir_cara` ids en distancia (− hunde) [escala: % de la tapa]: resaltes, rebajes, troncos de pirámide, desmoldeo.
-- `insetar` ids en distancia: deja elegida la cara interior; sigue `extruir_cara` con `"cara"` del mismo lado para un rebaje o un resalte con marco.
+- `insetar` ids en distancia: deja elegida la cara interior; la operación de cara siguiente **sin `en`** (`extruir_cara` con distancia − para un rebaje o + para un resalte con marco, `mover_cara`…) actúa sobre ella; `redondear` y `chaflan` sin `en` siguen siendo de toda la pieza.
 - `mover_cara` ids en dx dy dz · `escalar_cara` ids en escala (%) · `girar_cara` ids en angulo · `subdividir` ids en columnas filas · `dividir_arista` ids en segmentos.
 - Si no sabes qué hay, la herramienta MCP `caras` lista las caras; si una consulta no encuentra nada, el error lo dice: relaja el filtro (`todas`, `tolerancia`) o usa `cerca`.
 
